@@ -129,7 +129,10 @@ public class CookingSimulator : MonoBehaviour
     public string missionName;
     
     private ProgressionControl _p;
+    
+    [Range(0, 1)]
     private int _dex;
+    
     private bool _d;
 
     // The last thing that came out of the oven
@@ -341,7 +344,7 @@ public class CookingSimulator : MonoBehaviour
         slot.Clear();
 
         uponFinishCooking?.Invoke(result);
-        _dex++;
+        if (_dex < youllNeedThese.Count) _dex++;
         
         foreach (Progression p in youllNeedThese)
         {

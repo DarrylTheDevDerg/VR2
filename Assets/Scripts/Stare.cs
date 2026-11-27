@@ -15,7 +15,8 @@ public class Stare : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        transform.LookAt(new Vector3(target.position.x * -1, target.position.y, target.position.z), Vector3.up);
+        transform.LookAt(new Vector3(target.position.x, target.position.y, target.position.z), Vector3.up);
+        transform.Rotate(0, 180, 0);
     }
 
     void LookAtTheClown(Transform to)

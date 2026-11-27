@@ -49,6 +49,16 @@ public class AudioManager : MonoBehaviour
         sfxSource.PlayOneShot(clip);
     }
 
+    public void StopSFX()
+    {
+        sfxSource.Stop();
+    }
+
+    public bool isSFXPlaying()
+    {
+        return sfxSource.isPlaying;
+    }
+
     public void LoadAudioSettings()
     {
         float musicVolume = PlayerPrefs.GetFloat(MUSIC_KEY, 0.75f);

@@ -69,6 +69,8 @@ public class ProgressionControl : MonoBehaviour
 
     public void FetchAudioClip()
     {
+        if (AudioManager.instance.isSFXPlaying()) AudioManager.instance.StopSFX();
+        
         AudioManager.instance.PlaySFX(steps[_current].audio);
     }
 

@@ -120,4 +120,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6dbe98b72c80e0b458a117e17a97cf48, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TemporaryObject
-  halflife: 7.5
+  halflife: 3.15

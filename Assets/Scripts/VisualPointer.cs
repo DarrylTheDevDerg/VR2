@@ -17,6 +17,6 @@ public class VisualPointer : MonoBehaviour
         _b = GetMeasure(o.transform);
         
         Instantiate(circle, new Vector3(o.transform.position.x, _b.min.y, o.transform.position.z), circle.transform.localRotation, o.transform).transform.localScale = new Vector3(1f, 1f, 1f) * _b.size.magnitude;
-        Instantiate(arrow, new Vector3(o.transform.position.x, _b.max.y * 2f, o.transform.position.z), transform.rotation, o.transform).transform.localScale = new Vector3(1f, 1f, 1f) * _b.size.magnitude;
+        Instantiate(arrow, new Vector3(o.transform.position.x, _b.max.y * _b.size.y, o.transform.position.z), transform.rotation, o.transform).transform.localScale = new Vector3(1f, 1f, 1f) * _b.size.magnitude;
     }
 }
