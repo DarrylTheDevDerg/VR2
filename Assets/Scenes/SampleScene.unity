@@ -6102,9 +6102,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b6b9047f6e309f4ea50d9ff5ddf9d80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OvenKnob
-  axis: 0
+  axis: 1
   minAngle: 0
-  maxAngle: -145
+  maxAngle: 145
   invert: 0
   steps: 3
   onValueChange:
@@ -6178,10 +6178,10 @@ MonoBehaviour:
   _constraints:
     MinAngle:
       Constrain: 1
-      Value: -145
+      Value: 0
     MaxAngle:
       Constrain: 1
-      Value: 0
+      Value: 145
 --- !u!1 &541895808
 GameObject:
   m_ObjectHideFlags: 0
@@ -8500,31 +8500,7 @@ MonoBehaviour:
   itemsNeeded: 2
   onItemServed:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: 
-        m_MethodName: 
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: 
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: 
-        m_MethodName: 
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: 
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   onPlateReady:
     m_PersistentCalls:
       m_Calls:
@@ -24029,6 +24005,12 @@ MonoBehaviour:
           m_BoolArgument: 0
         m_CallState: 2
   knob: {fileID: 537829824}
+  youllNeedThese:
+  - objName: Rice_Pan
+    missionName: Cocinar arroz
+  - objName: Meat_Pan
+    missionName: Cocinar carne
+  missionName: Prender el fuego para el arroz y la carne
 --- !u!65 &2115421534
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -26444,15 +26426,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
       propertyPath: steps.Array.data[5].groceryList.Array.size
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
       propertyPath: steps.Array.data[6].groceryList.Array.size
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
       propertyPath: steps.Array.data[7].groceryList.Array.size
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
       propertyPath: steps.Array.data[8].groceryList.Array.size
@@ -26567,6 +26549,22 @@ PrefabInstance:
       value: Echar carne a la sarten
       objectReference: {fileID: 0}
     - target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
+      propertyPath: steps.Array.data[5].groceryList.Array.data[0].name
+      value: Prender el fuego para el arroz y la carne
+      objectReference: {fileID: 0}
+    - target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
+      propertyPath: steps.Array.data[5].groceryList.Array.data[1].name
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
+      propertyPath: steps.Array.data[6].groceryList.Array.data[0].name
+      value: Cocinar arroz
+      objectReference: {fileID: 0}
+    - target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
+      propertyPath: steps.Array.data[7].groceryList.Array.data[0].name
+      value: Cocinar carne
+      objectReference: {fileID: 0}
+    - target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
       propertyPath: steps.Array.data[8].groceryList.Array.data[0].name
       value: Carne es servida encima del plato
       objectReference: {fileID: 0}
@@ -26580,6 +26578,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
       propertyPath: steps.Array.data[3].groceryList.Array.data[0].isDone
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
+      propertyPath: steps.Array.data[5].groceryList.Array.data[1].isDone
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}

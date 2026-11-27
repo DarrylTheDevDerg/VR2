@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Oculus.Interaction;
 using UnityEngine;
@@ -82,6 +83,13 @@ public class CookingSimulator : MonoBehaviour
         }
     }
 
+    [Serializable]
+    public class Progression
+    {
+        public string objName;
+        public string missionName;
+    }
+
     [Min(0f), Tooltip("Default cook time. Used when the food has no Cookable (or its cook time is 0).")]
     public float timeNeeded;
     [Min(1f), Header("Time multiplier"), Tooltip("Checks how fast 'time' goes in the game. 1 is IRL time (absolutely not recommended, btw), 10+ is recommended.")]
@@ -116,6 +124,13 @@ public class CookingSimulator : MonoBehaviour
     [Tooltip("Invoked once for each dish that finishes cooking.")]
     public UnityEvent<GameObject> uponFinishCooking;
     public OvenKnob knob;
+
+    public List<Progression> youllNeedThese;
+    public string missionName;
+    
+    private ProgressionControl _p;
+    private int _dex;
+    private bool _d;
 
     // The last thing that came out of the oven
     public GameObject lastCooked { get; private set; }
@@ -155,6 +170,8 @@ public class CookingSimulator : MonoBehaviour
         if (!knob)
             Debug.LogWarning($"[Oven] No knob assigned on '{name}'. Power will stay at 0.", this);
 
+        _p = FindFirstObjectByType<ProgressionControl>();
+
         for (int i = 0; i < _slots.Count; i++)
             ConfigureIndicator(IndicatorFor(i));
 
@@ -193,6 +210,8 @@ public class CookingSimulator : MonoBehaviour
     {
         Debug.Log($"[Oven] SetOvenPower received: {value}");
         _power = Mathf.Clamp01(value);
+        
+        if (_power > minCookPower) HeatUp(missionName);
     }
 
     // Sets the default cooked result. Pass null so the food itself counts as cooked.
@@ -229,6 +248,8 @@ public class CookingSimulator : MonoBehaviour
 
     public void HandleEnter(Collider other)
     {
+        if (!other.name.Contains(youllNeedThese[_dex].objName) && _dex < youllNeedThese.Count || other.name.Contains("(Cooked)")) return;
+        
         GameObject root = GetRoot(other);
         Debug.Log($"[Oven] Enter: {other.name} | root: {root.name} | tags: {other.tag}/{root.tag}", other);
 
@@ -320,6 +341,16 @@ public class CookingSimulator : MonoBehaviour
         slot.Clear();
 
         uponFinishCooking?.Invoke(result);
+        _dex++;
+        
+        foreach (Progression p in youllNeedThese)
+        {
+            if (result.name.Contains(p.objName))
+            {
+                _p.IncreaseTaskCompletion(p.missionName);
+                break;
+            }
+        }
     }
 
     // ---- UI ----
@@ -432,5 +463,21 @@ public class CookingSimulator : MonoBehaviour
             bounds.Encapsulate(renderers[i].bounds);
 
         return true;
+    }
+
+    private void HeatUp(string m)
+    {
+        if (_d) return;
+        _d = true;
+        
+        int i = _p.RelayCurrentStep();
+        bool yes = false;
+        
+        foreach (ProgressionControl.Task n in _p.steps[i].groceryList)
+        {
+            if (n.name.Contains(m) || n.name.Equals(m)) yes = true;
+        }
+        
+        if (yes) _p.IncreaseTaskCompletion(m);
     }
 }

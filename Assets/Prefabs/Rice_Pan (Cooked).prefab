@@ -219,7 +219,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   startPourAngle: 35
   fullForceAngle: 90
-  slideAcceleration: 3
+  slideAcceleration: 8.53
   onPourStarted:
     m_PersistentCalls:
       m_Calls: []

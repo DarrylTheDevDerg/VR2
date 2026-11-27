@@ -416,7 +416,7 @@ MonoBehaviour:
   tip: {fileID: 0}
   bowlCenter: {fileID: 6912689673413617815}
   mixZone: {fileID: 5740485496135037504}
-  mixesNeeded: 5
+  mixesNeeded: 2
   minRadius: 0.09
   minSpeed: 0.3
   shouldResetIfAbandoned: 0
