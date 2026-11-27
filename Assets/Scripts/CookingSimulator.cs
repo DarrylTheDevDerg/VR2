@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Oculus.Interaction;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Serialization;
@@ -10,9 +11,15 @@ public class CookingSimulator : MonoBehaviour
     private class CookSlot
     {
         public GameObject food;
+        public Collider zone; // the trigger zone this dish was snapped into
         public readonly HashSet<Collider> contacts = new HashSet<Collider>();
         public float time;
         public float required;
+
+        // Everything we switched off to keep the dish from being grabbed
+        private readonly List<Behaviour> _locked = new List<Behaviour>();
+        private Rigidbody _body;
+        private bool _bodyWasKinematic;
 
         public bool IsFree => !food;
 
@@ -25,9 +32,51 @@ public class CookingSimulator : MonoBehaviour
             required = requiredTime;
         }
 
+        // Disables grabbing (forcing any hand to let go) and freezes the physics body.
+        public void LockInPlace()
+        {
+            if (!food) return;
+
+            foreach (Grabbable g in food.GetComponentsInChildren<Grabbable>())
+                DisableBehaviour(g);
+
+            // Disabling the interactables is what makes a hand drop the object.
+            foreach (IInteractableView view in food.GetComponentsInChildren<IInteractableView>())
+                if (view is Behaviour b) DisableBehaviour(b);
+
+            _body = food.GetComponent<Rigidbody>();
+            if (_body)
+            {
+                _bodyWasKinematic = _body.isKinematic;
+                _body.isKinematic = true;
+            }
+        }
+
+        private void DisableBehaviour(Behaviour b)
+        {
+            if (!b || !b.enabled) return;
+
+            b.enabled = false;
+            _locked.Add(b);
+        }
+
+        // Puts back exactly what LockInPlace took away.
+        private void Unlock()
+        {
+            foreach (Behaviour b in _locked)
+                if (b) b.enabled = true; // null-check: the dish may have been destroyed
+
+            _locked.Clear();
+
+            if (_body) _body.isKinematic = _bodyWasKinematic;
+            _body = null;
+        }
+
         public void Clear()
         {
+            Unlock();
             food = null;
+            zone = null;
             contacts.Clear();
             time = 0f;
         }
@@ -92,6 +141,7 @@ public class CookingSimulator : MonoBehaviour
 
     void OnEnable()
     {
+        Debug.Log($"[Oven] OnEnable | knob = {(knob ? knob.name : "NULL")}", this);
         if (knob) knob.onValueChange.AddListener(SetOvenPower);
     }
 
@@ -102,6 +152,9 @@ public class CookingSimulator : MonoBehaviour
 
     void Start()
     {
+        if (!knob)
+            Debug.LogWarning($"[Oven] No knob assigned on '{name}'. Power will stay at 0.", this);
+
         for (int i = 0; i < _slots.Count; i++)
             ConfigureIndicator(IndicatorFor(i));
 
@@ -110,6 +163,11 @@ public class CookingSimulator : MonoBehaviour
 
     void Update()
     {
+        // at the top of Update()
+        if (Time.frameCount % 60 == 0) Debug.Log($"[Oven] power={_power} min={minCookPower}");
+        
+        if (knob) SetOvenPower(knob.Value);   // read the knob directly, no events needed
+        
         float spd = timeMultiplier * (speedScalesWithPower ? _power : 1f);
 
         for (int i = 0; i < _slots.Count; i++)
@@ -133,6 +191,7 @@ public class CookingSimulator : MonoBehaviour
 
     public void SetOvenPower(float value)
     {
+        Debug.Log($"[Oven] SetOvenPower received: {value}");
         _power = Mathf.Clamp01(value);
     }
 
@@ -171,24 +230,28 @@ public class CookingSimulator : MonoBehaviour
     public void HandleEnter(Collider other)
     {
         GameObject root = GetRoot(other);
+        Debug.Log($"[Oven] Enter: {other.name} | root: {root.name} | tags: {other.tag}/{root.tag}", other);
 
-        // Already cooking this dish? Then it's just another of its colliders (or a second zone).
         CookSlot slot = FindSlot(root);
-        if (slot != null)
-        {
-            slot.contacts.Add(other);
-            return;
-        }
+        if (slot != null) { slot.contacts.Add(other); return; }
 
-        if (!other.CompareTag("Food") && !root.CompareTag("Food")) return;
+        if (!other.CompareTag("Food+Pan") && !root.CompareTag("Food+Pan"))
+        { Debug.Log("[Oven] Rejected: wrong tag"); return; }
 
         Cookable cookable = root.GetComponentInChildren<Cookable>();
-        if (cookable && cookable.isCooked) return;
+        if (cookable && cookable.isCooked)
+        { Debug.Log("[Oven] Rejected: already cooked"); return; }
 
         slot = FindFreeSlot();
-        if (slot == null) return; // oven is full
+        if (slot == null)
+        { Debug.Log("[Oven] Rejected: oven full"); return; }
 
         slot.Begin(root, other, ResolveTime(root, cookable));
+        Debug.Log($"[Oven] Cooking {root.name}, needs {slot.required}s");
+
+        slot.zone = PickZone(root.transform.position);
+        SnapToZone(root, slot.zone);
+        slot.LockInPlace();
     }
 
     public void HandleExit(Collider other)
@@ -196,8 +259,8 @@ public class CookingSimulator : MonoBehaviour
         CookSlot slot = FindSlot(GetRoot(other));
         if (slot == null) return;
 
-        // A dish only leaves once it's out of every zone
         slot.contacts.Remove(other);
+        Debug.Log($"[Oven] Exit: {other.name}, contacts left: {slot.contacts.Count}");
         if (slot.contacts.Count == 0) slot.Clear();
     }
 
@@ -286,6 +349,8 @@ public class CookingSimulator : MonoBehaviour
         Image img = IndicatorFor(slotIndex);
         if (!img) return;
 
+        if (slot.IsFree) { img.fillAmount = 0f; return; }
+
         float prog = slot.required > 0f ? Mathf.Clamp01(slot.time / slot.required) : 0f;
         img.fillAmount = showTimeRemaining ? 1f - prog : prog;
     }
@@ -299,5 +364,73 @@ public class CookingSimulator : MonoBehaviour
             if (!slot.IsFree) return true;
 
         return false;
+    }
+
+    // ---- Snapping ----
+
+    // Picks the zone closest to the dish, preferring zones no other dish is sitting in.
+    private Collider PickZone(Vector3 from)
+    {
+        Collider best = null;
+        float bestScore = float.MaxValue;
+
+        if (triggerZones != null)
+        {
+            foreach (Collider zone in triggerZones)
+            {
+                if (!zone) continue;
+
+                // A taken zone only wins if every zone is taken
+                float score = (zone.bounds.center - from).sqrMagnitude + (IsZoneTaken(zone) ? 1000000f : 0f);
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = zone;
+                }
+            }
+        }
+
+        // No zones listed: fall back to the collider on this GameObject, like the rest of the script
+        return best ? best : GetComponent<Collider>();
+    }
+
+    private bool IsZoneTaken(Collider zone)
+    {
+        foreach (CookSlot slot in _slots)
+            if (!slot.IsFree && slot.zone == zone) return true;
+
+        return false;
+    }
+
+    // Moves the whole dish so the middle of its base sits on the middle of the zone's floor.
+    // Uses the visible bounds, so it works no matter where the prefab's pivot is.
+    private static void SnapToZone(GameObject food, Collider zone)
+    {
+        if (!food || !zone) return;
+
+        Bounds zoneBounds = zone.bounds;
+        // Want the true center height instead? Swap zoneBounds.min.y for zoneBounds.center.y
+        // (and use b.center.y below).
+        Vector3 target = new Vector3(zoneBounds.center.x, zoneBounds.min.y, zoneBounds.center.z);
+
+        Vector3 current = food.transform.position;
+        if (TryGetBounds(food, out Bounds b))
+            current = new Vector3(b.center.x, b.min.y, b.center.z);
+
+        // Move the root (the thing the Rigidbody lives on), not some child
+        food.transform.position += target - current;
+    }
+
+    private static bool TryGetBounds(GameObject obj, out Bounds bounds)
+    {
+        Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
+        bounds = default;
+        if (renderers.Length == 0) return false;
+
+        bounds = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++)
+            bounds.Encapsulate(renderers[i].bounds);
+
+        return true;
     }
 }

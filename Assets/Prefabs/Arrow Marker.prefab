@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5931752040454542281}
   - component: {fileID: 6078713827174195963}
   - component: {fileID: 9083092330610278426}
+  - component: {fileID: 9074022083018411272}
   m_Layer: 0
   m_Name: Arrow Marker
   m_TagString: Untagged
@@ -107,3 +108,16 @@ MonoBehaviour:
   speed: 1.5
   modHeight: 0.2
   type: 1
+--- !u!114 &9074022083018411272
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1718729491971854115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dbe98b72c80e0b458a117e17a97cf48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TemporaryObject
+  halflife: 7.5

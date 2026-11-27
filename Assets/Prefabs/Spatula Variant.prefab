@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7705117565753731623}
   m_Layer: 0
   m_Name: Tip
-  m_TagString: Untagged
+  m_TagString: Tip
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -204,6 +204,10 @@ PrefabInstance:
     - target: {fileID: 4760896961167632372, guid: ce2cdd3d611e40b47a1198ab7102f04f, type: 3}
       propertyPath: m_Name
       value: Spatula Variant
+      objectReference: {fileID: 0}
+    - target: {fileID: 4760896961167632372, guid: ce2cdd3d611e40b47a1198ab7102f04f, type: 3}
+      propertyPath: m_TagString
+      value: Tip
       objectReference: {fileID: 0}
     - target: {fileID: 5285477890644933966, guid: ce2cdd3d611e40b47a1198ab7102f04f, type: 3}
       propertyPath: m_LocalPosition.x

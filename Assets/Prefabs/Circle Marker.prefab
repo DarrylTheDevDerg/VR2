@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3609017523668045109}
   - component: {fileID: 1947445793113863851}
   - component: {fileID: -4700007029478014587}
+  - component: {fileID: 3672667556731672490}
   m_Layer: 0
   m_Name: Circle Marker
   m_TagString: Untagged
@@ -107,3 +108,16 @@ MonoBehaviour:
   speed: 0.75
   modHeight: 0
   type: 0
+--- !u!114 &3672667556731672490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5807024731833768889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dbe98b72c80e0b458a117e17a97cf48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TemporaryObject
+  halflife: 7.5

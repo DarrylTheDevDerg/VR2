@@ -1,16 +1,26 @@
 using JetBrains.Annotations;
 using UnityEngine;
 using Oculus.Interaction;
+using UnityEngine.Events;
 
 [RequireComponent(typeof(Collider))]
 public class AlchemyFromTriggers : MonoBehaviour
 {
-    public GameObject targetObject, newObject;
+    [CanBeNull] public GameObject targetObject;
+    public GameObject newObject;
     
-    [CanBeNull] public string targetTag;
+    [CanBeNull] public string targetName;
+    public string missionName;
     public bool shouldDestroy;
+    public UnityEvent uponCombine;
 
     private bool _done;
+    private ProgressionControl _p;
+
+    void Start()
+    {
+        _p = FindFirstObjectByType<ProgressionControl>();
+    }
 
     void OnTriggerEnter(Collider other)
     {
@@ -19,7 +29,7 @@ public class AlchemyFromTriggers : MonoBehaviour
         if (other.gameObject.Equals(targetObject)) 
             Alakazam(targetObject);
         
-        else if (!targetObject && other.CompareTag(targetTag) && !string.IsNullOrEmpty(targetTag))
+        else if (!targetObject && other.name.Equals(targetName) && !string.IsNullOrEmpty(targetName))
             Alakazam(other.gameObject);
     }
 
@@ -30,6 +40,8 @@ public class AlchemyFromTriggers : MonoBehaviour
         if (obj.GetComponent<Grabbable>()) DisableGrabbing(obj, obj.GetComponent<Grabbable>());
         
         Instantiate(newObject, obj.transform.position, Quaternion.identity);
+        uponCombine?.Invoke();
+        _p.IncreaseTaskCompletion(missionName);
         
         if (shouldDestroy)
         {

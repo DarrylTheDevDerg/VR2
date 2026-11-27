@@ -1,11 +1,14 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.UI;
 
 public class SpoonMixer : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Transform spoonTip;     // empty child at the spoon's bowl end
     [SerializeField] private Transform bowlCenter;   // empty child at the center of the bowl (Y axis = up)
+    public Image oil;
+    public Image mixProgress;
 
     [Header("Bowl shape (local units, meters)")]
     [SerializeField] private float bowlRadius = 0.15f;
@@ -40,8 +43,6 @@ public class SpoonMixer : MonoBehaviour
     private void Update()
     {
         if (finished) return;
-        
-        spoonTip.transform.Find("Tip");
 
         // Tip position relative to the bowl, so moving/rotating the bowl doesn't matter
         Vector3 local = bowlCenter.InverseTransformPoint(spoonTip.position);
@@ -80,6 +81,9 @@ public class SpoonMixer : MonoBehaviour
 
         lastAngle = angle;
         hasLastAngle = true;
+        
+        if (mixProgress) mixProgress.fillAmount = Progress;
+        if (oil) oil.fillAmount = Progress;
     }
 
     public void ResetMixing()

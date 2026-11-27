@@ -187,7 +187,7 @@ Transform:
   m_GameObject: {fileID: 3420912610146198438}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.105, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -238,13 +238,15 @@ GameObject:
   - component: {fileID: 282808085861627417}
   - component: {fileID: 391688552108942115}
   - component: {fileID: 9190790742049595957}
-  - component: {fileID: 5720806024016908698}
   - component: {fileID: -5263474290034820933}
   - component: {fileID: 8413040093259394653}
   - component: {fileID: 7340370469219574164}
+  - component: {fileID: 3266194363283843965}
+  - component: {fileID: 8810021335198825476}
+  - component: {fileID: 5740485496135037504}
   m_Layer: 0
   m_Name: Meat_Pan
-  m_TagString: Food
+  m_TagString: Food+Pan
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -266,6 +268,7 @@ Transform:
   - {fileID: 2003788193410404072}
   - {fileID: 5005032255843890091}
   - {fileID: 6912689673413617815}
+  - {fileID: 918103041169508383}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &391688552108942115
@@ -291,7 +294,7 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 1
-  m_IsKinematic: 0
+  m_IsKinematic: 1
   m_Interpolate: 0
   m_Constraints: 112
   m_CollisionDetection: 0
@@ -318,56 +321,6 @@ MonoBehaviour:
   _kinematicWhileSelected: 0
   _throwWhenUnselected: 0
   _forceKinematicDisabled: 0
---- !u!114 &5720806024016908698
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7295674899413961228}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4596634fe0136364faf6ccd51131cdc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpoonMixer
-  spoonTip: {fileID: 3628029026641067944, guid: 4294a630e7290b744a2b343b3fc91f51, type: 3}
-  bowlCenter: {fileID: 6912689673413617815}
-  bowlRadius: 0.15
-  innerDeadZone: 0.02
-  rimHeight: 0
-  bowlDepth: 0.12
-  turnsToFinish: 5
-  minSpeedDegPerSec: 30
-  onProgressChanged:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
-        m_TargetAssemblyTypeName: ProgressionControl, Assembly-CSharp
-        m_MethodName: IncreaseTaskCompletion
-        m_Mode: 5
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: Mezclar todo con la espatula
-          m_BoolArgument: 0
-        m_CallState: 2
-  onMixed:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
-        m_TargetAssemblyTypeName: ProgressionControl, Assembly-CSharp
-        m_MethodName: Progression
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
 --- !u!114 &-5263474290034820933
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -375,7 +328,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7295674899413961228}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2fe3eb85232d9004f966ef294026fd13, type: 3}
   m_Name: 
@@ -416,6 +369,97 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc3cf0973a98d5146a4e6b6fa706ee26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AntiSoftlock
+--- !u!114 &3266194363283843965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7295674899413961228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c87d57a647d370342b08273eb5da1df7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FoodManager
+  oilNeeded: 2
+  spicesNeeded: 4.5
+  uiOil: {fileID: 1480773398799866277}
+  uiSpice: {fileID: 4986022203095303428}
+  onceFinish:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 5296512664053172596, guid: f6cba921c56bb1942bd3a4b0543fe96a, type: 3}
+        m_TargetAssemblyTypeName: ProgressionControl, Assembly-CSharp
+        m_MethodName: IncreaseTaskCompletion
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Agregar aceite y especias
+          m_BoolArgument: 0
+        m_CallState: 2
+  missionName: Agregar aceite y especias
+--- !u!114 &8810021335198825476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7295674899413961228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4faa090115ec6fd46b37230126b5ad03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpoonMgmt
+  tip: {fileID: 0}
+  bowlCenter: {fileID: 6912689673413617815}
+  mixZone: {fileID: 5740485496135037504}
+  mixesNeeded: 5
+  minRadius: 0.09
+  minSpeed: 0.3
+  shouldResetIfAbandoned: 0
+  uponFinish:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: -5263474290034820933}
+        m_TargetAssemblyTypeName: Cookable, Assembly-CSharp
+        m_MethodName: set_enabled
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+  detect: Tip
+  tipName: Tip
+  centerName: Center
+  missionName: Mezclar todo con la espatula
+--- !u!65 &5740485496135037504
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7295674899413961228}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.22, y: 0.28, z: 0.31}
+  m_Center: {x: 0, y: 0.16, z: 0}
 --- !u!1001 &4554570779148293384
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -556,6 +600,138 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 9138598192477332276, guid: e38b06932079cd7419003ae5f814691b, type: 3}
   m_PrefabInstance: {fileID: 4747727603311019849}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &4779503145877264788
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 282808085861627417}
+    m_Modifications:
+    - target: {fileID: 706356264285524668, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_PresetInfoIsWorld
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 1920
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 1080
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.019
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0.39
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6699899395808097672, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_Name
+      value: SpicingUI
+      objectReference: {fileID: 0}
+    - target: {fileID: 6699899395808097672, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+--- !u!224 &918103041169508383 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5686345469857173899, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+  m_PrefabInstance: {fileID: 4779503145877264788}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1480773398799866277 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6258023563336351793, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+  m_PrefabInstance: {fileID: 4779503145877264788}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &4986022203095303428 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 533074088387976336, guid: 9c14725cb92ee76469716c62e32aac54, type: 3}
+  m_PrefabInstance: {fileID: 4779503145877264788}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1001 &4798319786943310876
 PrefabInstance:
   m_ObjectHideFlags: 0

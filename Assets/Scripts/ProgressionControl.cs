@@ -188,4 +188,9 @@ public class ProgressionControl : MonoBehaviour
             Destroy(m.gameObject);
         }
     }
+    
+    public int RelayCurrentStep()
+    {
+        return _current;
+    }
 }
