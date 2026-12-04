@@ -6,13 +6,15 @@ using UnityEngine.Events;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
+// Put this on the oven, next to ONE BoxCollider. The script makes that collider a trigger by itself.
+[RequireComponent(typeof(BoxCollider))]
 public class CookingSimulator : MonoBehaviour
 {
     // One cooking spot in the oven: holds one dish and keeps that dish's own timer.
     private class CookSlot
     {
-        public GameObject food;
-        public Collider zone; // the trigger zone this dish was snapped into
+        public GameObject root; // what physically sits in the oven (the pan / dish that owns the Rigidbody)
+        public GameObject food; // what actually cooks (the Cookable, found among the root's children)
         public readonly HashSet<Collider> contacts = new HashSet<Collider>();
         public float time;
         public float required;
@@ -22,11 +24,12 @@ public class CookingSimulator : MonoBehaviour
         private Rigidbody _body;
         private bool _bodyWasKinematic;
 
-        public bool IsFree => !food;
+        public bool IsFree => !root;
 
-        public void Begin(GameObject obj, Collider first, float requiredTime)
+        public void Begin(GameObject dish, GameObject cookingFood, Collider first, float requiredTime)
         {
-            food = obj;
+            root = dish;
+            food = cookingFood;
             contacts.Clear();
             contacts.Add(first);
             time = 0f;
@@ -36,16 +39,16 @@ public class CookingSimulator : MonoBehaviour
         // Disables grabbing (forcing any hand to let go) and freezes the physics body.
         public void LockInPlace()
         {
-            if (!food) return;
+            if (!root) return;
 
-            foreach (Grabbable g in food.GetComponentsInChildren<Grabbable>())
+            foreach (Grabbable g in root.GetComponentsInChildren<Grabbable>())
                 DisableBehaviour(g);
 
             // Disabling the interactables is what makes a hand drop the object.
-            foreach (IInteractableView view in food.GetComponentsInChildren<IInteractableView>())
+            foreach (IInteractableView view in root.GetComponentsInChildren<IInteractableView>())
                 if (view is Behaviour b) DisableBehaviour(b);
 
-            _body = food.GetComponent<Rigidbody>();
+            _body = root.GetComponent<Rigidbody>();
             if (_body)
             {
                 _bodyWasKinematic = _body.isKinematic;
@@ -76,8 +79,8 @@ public class CookingSimulator : MonoBehaviour
         public void Clear()
         {
             Unlock();
+            root = null;
             food = null;
-            zone = null;
             contacts.Clear();
             time = 0f;
         }
@@ -107,12 +110,9 @@ public class CookingSimulator : MonoBehaviour
     public bool speedScalesWithPower;
     public bool showTimeRemaining;
 
-    [Header("Trigger zones: food is detected by any of these")]
-    [Tooltip("Put as many trigger colliders here as you like (two, for example). If empty, the collider on this GameObject is used, like before.")]
-    public Collider[] triggerZones;
-
     [Header("How many dishes can cook at the same time")]
-    [Min(1)] public int maxFoods = 2;
+    [Tooltip("With a single trigger box, extra dishes line up along its longest side. Keep this at 1 unless the box is big enough.")]
+    [Min(1)] public int maxFoods = 1;
 
     [Header("Cooked result")]
     [FormerlySerializedAs("cookedFood")]
@@ -127,18 +127,18 @@ public class CookingSimulator : MonoBehaviour
 
     public List<Progression> youllNeedThese;
     public string missionName;
-    
+
     private ProgressionControl _p;
-    
+
     [Range(0, 1)]
     private int _dex;
-    
+
     private bool _d;
 
     // The last thing that came out of the oven
     public GameObject lastCooked { get; private set; }
 
-    // Every dish that's cooking (or waiting for the heat) right now
+    // Every food that's cooking (or waiting for the heat) right now
     public IEnumerable<GameObject> Foods
     {
         get
@@ -149,17 +149,20 @@ public class CookingSimulator : MonoBehaviour
     }
 
     private readonly List<CookSlot> _slots = new List<CookSlot>();
+    private BoxCollider _zone;
     private float _power;
 
     void Awake()
     {
+        _zone = GetComponent<BoxCollider>();
+        _zone.isTrigger = true;
+
         int count = Mathf.Max(1, maxFoods);
         for (int i = 0; i < count; i++) _slots.Add(new CookSlot());
     }
 
     void OnEnable()
     {
-        Debug.Log($"[Oven] OnEnable | knob = {(knob ? knob.name : "NULL")}", this);
         if (knob) knob.onValueChange.AddListener(SetOvenPower);
     }
 
@@ -177,17 +180,12 @@ public class CookingSimulator : MonoBehaviour
 
         for (int i = 0; i < _slots.Count; i++)
             ConfigureIndicator(IndicatorFor(i));
-
-        SetupZones();
     }
 
     void Update()
     {
-        // at the top of Update()
-        if (Time.frameCount % 60 == 0) Debug.Log($"[Oven] power={_power} min={minCookPower}");
-        
         if (knob) SetOvenPower(knob.Value);   // read the knob directly, no events needed
-        
+
         float spd = timeMultiplier * (speedScalesWithPower ? _power : 1f);
 
         for (int i = 0; i < _slots.Count; i++)
@@ -198,6 +196,8 @@ public class CookingSimulator : MonoBehaviour
             if (hasFood && _power > minCookPower)
             {
                 slot.time += Time.deltaTime * spd;
+
+                slot.food.GetComponent<FoodManager>().ModifyWater(-0.0001f);
 
                 if (slot.time >= slot.required) FinishCooking(slot);
             }
@@ -211,9 +211,8 @@ public class CookingSimulator : MonoBehaviour
 
     public void SetOvenPower(float value)
     {
-        Debug.Log($"[Oven] SetOvenPower received: {value}");
         _power = Mathf.Clamp01(value);
-        
+
         if (_power > minCookPower) HeatUp(missionName);
     }
 
@@ -223,85 +222,66 @@ public class CookingSimulator : MonoBehaviour
         cookedFoodPrefab = prefab;
     }
 
-    // ---- Trigger handling ----
+    // ---- Trigger handling (the one BoxCollider on this GameObject) ----
 
-    // A trigger collider on a child object can't tell us about its events on its own,
-    // so each zone gets a small relay that forwards them here.
-    private void SetupZones()
+    void OnTriggerEnter(Collider other)
     {
-        if (triggerZones == null) return;
-
-        foreach (Collider zone in triggerZones)
-        {
-            if (!zone) continue;
-
-            zone.isTrigger = true;
-
-            // A collider on this very GameObject reaches OnTriggerEnter/Exit below by itself
-            if (zone.gameObject == gameObject) continue;
-
-            CookingTriggerRelay relay = zone.GetComponent<CookingTriggerRelay>();
-            if (!relay) relay = zone.gameObject.AddComponent<CookingTriggerRelay>();
-            relay.target = this;
-        }
-    }
-
-    void OnTriggerEnter(Collider other) => HandleEnter(other);
-    void OnTriggerExit(Collider other) => HandleExit(other);
-
-    public void HandleEnter(Collider other)
-    {
-        if (!other.name.Contains(youllNeedThese[_dex].objName) && _dex < youllNeedThese.Count || other.name.Contains("(Cooked)")) return;
-        
         GameObject root = GetRoot(other);
-        Debug.Log($"[Oven] Enter: {other.name} | root: {root.name} | tags: {other.tag}/{root.tag}", other);
 
+        // Already cooking? This is just one more of its colliders touching the box.
         CookSlot slot = FindSlot(root);
         if (slot != null) { slot.contacts.Add(other); return; }
 
-        if (!other.CompareTag("Food+Pan") && !root.CompareTag("Food+Pan"))
+        // The food lives among the children of whatever walked in. The root itself counts too,
+        // so a loose piece of food with its own Cookable still works.
+        Cookable cookable = root.GetComponentInChildren<Cookable>();
+        GameObject food = cookable ? cookable.gameObject : root;
+
+        if (food.name.Contains("(Cooked)")) return;
+
+        if (_dex < youllNeedThese.Count && !food.name.Contains(youllNeedThese[_dex].objName)) return;
+
+        if (!other.CompareTag("Ingredient") && !root.CompareTag("Ingredient"))
         { Debug.Log("[Oven] Rejected: wrong tag"); return; }
 
-        Cookable cookable = root.GetComponentInChildren<Cookable>();
         if (cookable && cookable.isCooked)
         { Debug.Log("[Oven] Rejected: already cooked"); return; }
 
-        slot = FindFreeSlot();
-        if (slot == null)
+        int index = FindFreeSlotIndex();
+        if (index < 0)
         { Debug.Log("[Oven] Rejected: oven full"); return; }
 
-        slot.Begin(root, other, ResolveTime(root, cookable));
-        Debug.Log($"[Oven] Cooking {root.name}, needs {slot.required}s");
+        slot = _slots[index];
+        slot.Begin(root, food, other, ResolveTime(food, cookable));
+        Debug.Log($"[Oven] Cooking {food.name} (in {root.name}), needs {slot.required}s");
 
-        slot.zone = PickZone(root.transform.position);
-        SnapToZone(root, slot.zone);
+        SnapToSlot(root, index);
         slot.LockInPlace();
     }
 
-    public void HandleExit(Collider other)
+    void OnTriggerExit(Collider other)
     {
         CookSlot slot = FindSlot(GetRoot(other));
         if (slot == null) return;
 
         slot.contacts.Remove(other);
-        Debug.Log($"[Oven] Exit: {other.name}, contacts left: {slot.contacts.Count}");
         if (slot.contacts.Count == 0) slot.Clear();
     }
 
     private CookSlot FindSlot(GameObject root)
     {
         foreach (CookSlot slot in _slots)
-            if (!slot.IsFree && slot.food == root) return slot;
+            if (!slot.IsFree && slot.root == root) return slot;
 
         return null;
     }
 
-    private CookSlot FindFreeSlot()
+    private int FindFreeSlotIndex()
     {
-        foreach (CookSlot slot in _slots)
-            if (slot.IsFree) return slot;
+        for (int i = 0; i < _slots.Count; i++)
+            if (_slots[i].IsFree) return i;
 
-        return null;
+        return -1;
     }
 
     static GameObject GetRoot(Collider col)
@@ -311,13 +291,13 @@ public class CookingSimulator : MonoBehaviour
 
     // ---- Cooking ----
 
-    private float ResolveTime(GameObject obj, Cookable cookable)
+    private float ResolveTime(GameObject food, Cookable cookable)
     {
         if (cookable && cookable.cookTime > 0f) return cookable.cookTime;
 
         // Old name-based times. Drop these once your prefabs carry a Cookable.
-        if (obj.name.Contains("CRice")) return 15f;
-        if (obj.name.Contains("CSteak")) return 30f;
+        if (food.name.Contains("CRice")) return 15f;
+        if (food.name.Contains("CSteak")) return 30f;
 
         return timeNeeded;
     }
@@ -331,7 +311,8 @@ public class CookingSimulator : MonoBehaviour
         GameObject result = raw;
         if (prefab)
         {
-            result = Instantiate(prefab, raw.transform.position, raw.transform.rotation);
+            // Spawned under the same parent, so a cooked steak stays in its pan
+            result = Instantiate(prefab, raw.transform.position, raw.transform.rotation, raw.transform.parent);
             if (destroyRawFood) Destroy(raw);
         }
 
@@ -345,7 +326,7 @@ public class CookingSimulator : MonoBehaviour
 
         uponFinishCooking?.Invoke(result);
         if (_dex < youllNeedThese.Count) _dex++;
-        
+
         foreach (Progression p in youllNeedThese)
         {
             if (result.name.Contains(p.objName))
@@ -402,57 +383,28 @@ public class CookingSimulator : MonoBehaviour
 
     // ---- Snapping ----
 
-    // Picks the zone closest to the dish, preferring zones no other dish is sitting in.
-    private Collider PickZone(Vector3 from)
-    {
-        Collider best = null;
-        float bestScore = float.MaxValue;
-
-        if (triggerZones != null)
-        {
-            foreach (Collider zone in triggerZones)
-            {
-                if (!zone) continue;
-
-                // A taken zone only wins if every zone is taken
-                float score = (zone.bounds.center - from).sqrMagnitude + (IsZoneTaken(zone) ? 1000000f : 0f);
-                if (score < bestScore)
-                {
-                    bestScore = score;
-                    best = zone;
-                }
-            }
-        }
-
-        // No zones listed: fall back to the collider on this GameObject, like the rest of the script
-        return best ? best : GetComponent<Collider>();
-    }
-
-    private bool IsZoneTaken(Collider zone)
-    {
-        foreach (CookSlot slot in _slots)
-            if (!slot.IsFree && slot.zone == zone) return true;
-
-        return false;
-    }
-
-    // Moves the whole dish so the middle of its base sits on the middle of the zone's floor.
+    // Moves the whole dish so the middle of its base sits on the floor of the box.
+    // One slot = dead center. More slots = evenly spaced along the box's longest side.
     // Uses the visible bounds, so it works no matter where the prefab's pivot is.
-    private static void SnapToZone(GameObject food, Collider zone)
+    private void SnapToSlot(GameObject dish, int slotIndex)
     {
-        if (!food || !zone) return;
+        Bounds zb = _zone.bounds;
+        float t = (slotIndex + 0.5f) / _slots.Count;
+        bool alongX = zb.size.x >= zb.size.z;
 
-        Bounds zoneBounds = zone.bounds;
-        // Want the true center height instead? Swap zoneBounds.min.y for zoneBounds.center.y
+        // Want the true center height instead? Swap zb.min.y for zb.center.y
         // (and use b.center.y below).
-        Vector3 target = new Vector3(zoneBounds.center.x, zoneBounds.min.y, zoneBounds.center.z);
+        Vector3 target = new Vector3(
+            alongX ? Mathf.Lerp(zb.min.x, zb.max.x, t) : zb.center.x,
+            zb.min.y,
+            alongX ? zb.center.z : Mathf.Lerp(zb.min.z, zb.max.z, t));
 
-        Vector3 current = food.transform.position;
-        if (TryGetBounds(food, out Bounds b))
+        Vector3 current = dish.transform.position;
+        if (TryGetBounds(dish, out Bounds b))
             current = new Vector3(b.center.x, b.min.y, b.center.z);
 
         // Move the root (the thing the Rigidbody lives on), not some child
-        food.transform.position += target - current;
+        dish.transform.position += target - current;
     }
 
     private static bool TryGetBounds(GameObject obj, out Bounds bounds)
@@ -472,15 +424,15 @@ public class CookingSimulator : MonoBehaviour
     {
         if (_d) return;
         _d = true;
-        
+
         int i = _p.RelayCurrentStep();
         bool yes = false;
-        
+
         foreach (ProgressionControl.Task n in _p.steps[i].groceryList)
         {
             if (n.name.Contains(m) || n.name.Equals(m)) yes = true;
         }
-        
+
         if (yes) _p.IncreaseTaskCompletion(m);
     }
 }

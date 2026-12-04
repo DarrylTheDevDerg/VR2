@@ -2,9 +2,10 @@ using UnityEngine;
 
 public class SpicingFood : MonoBehaviour
 {
-    public enum WhatAreYouAddingDude {Oil, Spices};
-    
+    public enum WhatAreYouAddingDude {Oil, Spices, Water};
+
     public string tagTarget;
+    public string? sound;
     public WhatAreYouAddingDude type;
     public float pourAmnt, timeThreshold;
 
@@ -31,6 +32,13 @@ public class SpicingFood : MonoBehaviour
         {
             if (_m) ApplyModification(type);
             _cTime = 0;
+        }
+
+        if (_contacts > 1 && type == WhatAreYouAddingDude.Spices && !string.IsNullOrEmpty(sound)) PlaySound();
+        
+        if (IsFinished())
+        {
+            if (transform.GetComponent<SpoonMgmt>() && !transform.GetComponent<SpoonMgmt>().enabled) transform.GetComponent<SpoonMgmt>().enabled = true;
         }
     }
 
@@ -79,12 +87,16 @@ public class SpicingFood : MonoBehaviour
             case WhatAreYouAddingDude.Spices:
                 _m.ModifySpice(pourAmnt);
                 break;
+            
+            case WhatAreYouAddingDude.Water:
+                _m.ModifyWater(pourAmnt);
+                break;
         }
 
         RefreshUI();
     }
 
-    private bool IsFinished() => _m.GiveTheOil() >= _m.oilNeeded && _m.GiveTheSpice() >= _m.spicesNeeded;
+    private bool IsFinished() => _m.GiveTheOil() >= _m.oilNeeded && _m.GiveTheSpice() >= _m.spicesNeeded && _m.GiveTheWater() >= _m.waterNeeded;
 
     private void RefreshUI()
     {
@@ -94,5 +106,15 @@ public class SpicingFood : MonoBehaviour
     private void SetUI(bool v)
     {
         if (_g) _g.gameObject.SetActive(v);
+    }
+
+    private void PlaySound()
+    {
+        float r = Random.Range(0f, 1f);
+
+        if (r > 0.75f)
+        {
+            FindFirstObjectByType<AudioManip>().PlaySound(sound);
+        }
     }
 }

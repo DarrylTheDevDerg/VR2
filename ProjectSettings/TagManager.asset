@@ -37,6 +37,9 @@ TagManager:
   - Tip
   - Food+Pan
   - Plate
+  - Ingredient
+  - Glass
+  - Sink
   layers:
   - Default
   - TransparentFX
