@@ -128,7 +128,10 @@ public class CookingSimulator : MonoBehaviour
     public List<Progression> youllNeedThese;
     public string missionName;
 
+    public ParticleSystem fire;
+
     private ProgressionControl _p;
+    private FoodManager _f;
 
     [Range(0, 1)]
     private int _dex;
@@ -188,6 +191,11 @@ public class CookingSimulator : MonoBehaviour
 
         float spd = timeMultiplier * (speedScalesWithPower ? _power : 1f);
 
+        if (_power > minCookPower)
+        {
+            if (!fire.isPlaying) fire.Play();
+        }
+
         for (int i = 0; i < _slots.Count; i++)
         {
             CookSlot slot = _slots[i];
@@ -195,10 +203,11 @@ public class CookingSimulator : MonoBehaviour
 
             if (hasFood && _power > minCookPower)
             {
+                float t = Time.deltaTime * spd;
+                
                 slot.time += Time.deltaTime * spd;
-
-                slot.food.GetComponent<FoodManager>().ModifyWater(-0.0001f);
-
+                if (_f) _f.ModifyWater(-t);
+                
                 if (slot.time >= slot.required) FinishCooking(slot);
             }
             else if (!hasFood) slot.Clear();
@@ -241,7 +250,7 @@ public class CookingSimulator : MonoBehaviour
 
         if (_dex < youllNeedThese.Count && !food.name.Contains(youllNeedThese[_dex].objName)) return;
 
-        if (!other.CompareTag("Ingredient") && !root.CompareTag("Ingredient"))
+        if (!other.CompareTag("Ingredient") && !root.CompareTag("FryingPan"))
         { Debug.Log("[Oven] Rejected: wrong tag"); return; }
 
         if (cookable && cookable.isCooked)
@@ -284,9 +293,20 @@ public class CookingSimulator : MonoBehaviour
         return -1;
     }
 
+    // The root is the OUTERMOST object that owns a Rigidbody or a Grabbable (the pan, not the food
+    // sitting inside it). Walking all the way up means a food that kept its own Rigidbody can't pass
+    // itself off as the root, and every collider under the pan maps to the same root.
     static GameObject GetRoot(Collider col)
     {
-        return col.attachedRigidbody != null ? col.attachedRigidbody.gameObject : col.gameObject;
+        Transform top = col.transform;
+
+        for (Transform t = col.transform; t != null; t = t.parent)
+        {
+            if (t.GetComponent<Rigidbody>() || t.GetComponent<Grabbable>())
+                top = t;
+        }
+
+        return top.gameObject;
     }
 
     // ---- Cooking ----
@@ -304,6 +324,8 @@ public class CookingSimulator : MonoBehaviour
 
     void FinishCooking(CookSlot slot)
     {
+        if (fire.isPlaying) fire.Stop();
+        
         GameObject raw = slot.food;
         Cookable rawCookable = raw.GetComponentInChildren<Cookable>();
         GameObject prefab = rawCookable && rawCookable.cookedVersion ? rawCookable.cookedVersion : cookedFoodPrefab;
@@ -403,8 +425,11 @@ public class CookingSimulator : MonoBehaviour
         if (TryGetBounds(dish, out Bounds b))
             current = new Vector3(b.center.x, b.min.y, b.center.z);
 
-        // Move the root (the thing the Rigidbody lives on), not some child
+        // Move the root (the pan), never the Cookable inside it. The food rides along as a child.
         dish.transform.position += target - current;
+        dish.transform.rotation = Quaternion.identity;
+
+        _f = dish.GetComponent<FoodManager>();
     }
 
     private static bool TryGetBounds(GameObject obj, out Bounds bounds)

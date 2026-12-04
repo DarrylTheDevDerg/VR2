@@ -1,3 +1,4 @@
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -25,6 +26,7 @@ public class WaterContainter : MonoBehaviour
     [Header("UI / Visuals")]
     public Image image;
     public GameObject visualStuff;       // shown while a target or recharge zone is in range
+    public Object[] model;
 
     private float _cAmt, _tick;
     private FoodManager _target;

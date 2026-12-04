@@ -11,6 +11,7 @@ public class SpicingFood : MonoBehaviour
 
     private float _cTime;
     private int _contacts;
+    private bool _pfinish;
     private FoodManager _m;
     private CanvasGroup _g;
 
@@ -39,6 +40,7 @@ public class SpicingFood : MonoBehaviour
         if (IsFinished())
         {
             if (transform.GetComponent<SpoonMgmt>() && !transform.GetComponent<SpoonMgmt>().enabled) transform.GetComponent<SpoonMgmt>().enabled = true;
+            IsFinishedForReal();
         }
     }
 
@@ -98,12 +100,20 @@ public class SpicingFood : MonoBehaviour
 
     private bool IsFinished() => _m.GiveTheOil() >= _m.oilNeeded && _m.GiveTheSpice() >= _m.spicesNeeded && _m.GiveTheWater() >= _m.waterNeeded;
 
-    private void RefreshUI()
+    private void IsFinishedForReal()
     {
-        if (_g && _m) _g.gameObject.SetActive(!IsFinished());
+        if (!_pfinish && IsFinished())
+        {
+            _pfinish = true;
+        }
     }
 
-    private void SetUI(bool v)
+    private void RefreshUI()
+    {
+        if (_g && _m) _g.gameObject.SetActive(!_pfinish);
+    }
+
+    public void SetUI(bool v)
     {
         if (_g) _g.gameObject.SetActive(v);
     }

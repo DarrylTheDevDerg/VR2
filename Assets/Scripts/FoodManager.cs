@@ -10,7 +10,7 @@ public class FoodManager : MonoBehaviour
     public string missionName;
     
     private float _cOil, _cSpice, _cWater;
-    private bool _full, _d;
+    private bool _full, _fulll, _d;
     private ProgressionControl _p;
 
     void Start()
@@ -37,11 +37,18 @@ public class FoodManager : MonoBehaviour
             uiSpice.gameObject.SetActive(false);
             uiWater.gameObject.SetActive(false);
             finish.gameObject.SetActive(true);
-            
-            
+
+            _fulll = true;
+        }
+        else
+        {
+            uiOil.gameObject.SetActive(true);
+            uiSpice.gameObject.SetActive(true);
+            uiWater.gameObject.SetActive(true);
+            finish.gameObject.SetActive(false);
         }
         
-        if (_full && !_d)
+        if (_fulll && !_d)
         {
             _d = true;
             //onceFinish?.Invoke();
@@ -53,18 +60,21 @@ public class FoodManager : MonoBehaviour
     public float ModifyOil(float amt)
     {
         if (_cOil >= oilNeeded) return _cOil = oilNeeded;
+        UIVisual("SpicingUI", true);
         return _cOil += amt;
     }
 
     public float ModifySpice(float amt)
     {
         if (_cSpice >= spicesNeeded) return _cSpice = spicesNeeded;
+        UIVisual("SpicingUI", true);
         return _cSpice += amt;
     }
 
     public float ModifyWater(float amt)
     {
         if (_cWater >= waterNeeded) return _cWater = waterNeeded;
+        UIVisual("SpicingUI", true);
         return _cWater += amt;
     }
 
@@ -107,5 +117,10 @@ public class FoodManager : MonoBehaviour
         }
         
         return 0;
+    }
+
+    public void UIVisual(string oName, bool a)
+    {
+        transform.FindChildRecursive(oName).gameObject.SetActive(a);
     }
 }

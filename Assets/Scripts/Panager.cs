@@ -1,8 +1,10 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using System.Collections.Generic;
 using JetBrains.Annotations;
 using Oculus.Interaction;
+using UnityEngine.Events;
 
 public class Panager : MonoBehaviour
 {
@@ -21,17 +23,30 @@ public class Panager : MonoBehaviour
     public float radius, angleDeg;
     public bool shouldPlaceCircular;
     
+    public UnityEvent validContact;
+    
     public List<MissionData> missions;
 
     private string _oName;
     private List<GameObject> _o = new List<GameObject>();
     private bool _full = false;
 
+    void Update()
+    {
+        _full = _o.Count == maxCapacity;
+    }
+    
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag(targget) && !_full && !other.transform.IsChildOf(FindAnyObjectByType<Panager>().transform) ||
-            other.CompareTag(targget) && !_full && !string.IsNullOrEmpty(validName) && other.name.Contains(validName) && !other.transform.parent) 
+        if (other.CompareTag(targget) && !_full &&
+            !other.transform.IsChildOf(FindAnyObjectByType<Panager>().transform) ||
+            other.CompareTag(targget) && !_full && !string.IsNullOrEmpty(validName) && other.name.Contains(validName) &&
+            !other.transform.parent)
+        {
             PutTheShitIn(other.gameObject);
+            validContact?.Invoke();
+        }
+            
     }
 
     private void PutTheShitIn(GameObject g)
@@ -44,6 +59,8 @@ public class Panager : MonoBehaviour
         
         if (shouldPlaceCircular) g.transform.position = CircularPlacing();
         else g.transform.position = center.position;
+        
+        g.transform.rotation = Quaternion.identity;
         
         g.transform.SetParent(transform);
         _o.Add(g);

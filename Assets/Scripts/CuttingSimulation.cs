@@ -12,8 +12,8 @@ public class CuttingSimulation : MonoBehaviour
     public float minCutSpeed = 1f, minEdgeAlignment = 0.5f, cooldown = 0.2f, velocitySmoothing = 0.5f;
     
     public UnityEvent<GameObject> onCutting;
-
-    private bool _shouldDestroy = true;
+    public bool shouldDestroy = false;
+    
     private Vector3 _lastPosition;
     private Vector3 _velocity;
     private float _lastCutTime = -999f;
@@ -58,6 +58,6 @@ public class CuttingSimulation : MonoBehaviour
     {
         onCutting?.Invoke(fud);
         
-        if (_shouldDestroy) Destroy(fud);
+        if (shouldDestroy) Destroy(fud);
     }
 }

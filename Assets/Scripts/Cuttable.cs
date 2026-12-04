@@ -1,8 +1,6 @@
 using UnityEngine;
 using System;
 using System.Collections.Generic;
-using System.Numerics;
-using Unity.VisualScripting.FullSerializer;
 using UnityEngine.Events;
 using Vector3 = UnityEngine.Vector3;
 
@@ -88,7 +86,7 @@ public class Cuttable : MonoBehaviour
         
         _cooldown = cutCooldown;
         
-        if (_currentCut >= steps.Count) FuckThisShitImOut();
+        if (_currentCut == steps.Count) FuckThisShitImOut();
     }
 
     public void ResetRigidbodyStuff()
@@ -102,7 +100,8 @@ public class Cuttable : MonoBehaviour
         _d = true;
         
         start.SetActive(false);
-        uponFinish.Invoke();
+        ProgressionManipulation.Instance.SingularTaskManipulation(missionName);
         _p.IncreaseTaskCompletion(missionName);
+        uponFinish.Invoke();
     }
 }

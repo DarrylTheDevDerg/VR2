@@ -8107,6 +8107,9 @@ MonoBehaviour:
   radius: 0.25
   angleDeg: 25
   shouldPlaceCircular: 1
+  validContact:
+    m_PersistentCalls:
+      m_Calls: []
   missions:
   - objName: Rice Pile (Cooked)
     missionName: Echar arroz
@@ -9804,7 +9807,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PinchDetector
   hand: {fileID: 600062247}
-  maxDistance: 2.15
+  maxDistance: 3
   onPinch:
     m_PersistentCalls:
       m_Calls:
@@ -9863,9 +9866,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UponAnimationEnd
   main: {fileID: 567521972}
   clip: {fileID: 7400000, guid: af3e6bc8e5f5a0443a04b30baf2d7305, type: 2}
+  layer: 0
   onAnimationEnd:
     m_PersistentCalls:
       m_Calls:
+      - m_Target: {fileID: 1097025298}
+        m_TargetAssemblyTypeName: UnityEngine.BoxCollider, UnityEngine
+        m_MethodName: set_enabled
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Sacar carne
+          m_BoolArgument: 1
+        m_CallState: 2
       - m_Target: {fileID: 1097025300}
         m_TargetAssemblyTypeName: Oculus.Interaction.Grabbable, Oculus.Interaction
         m_MethodName: set_enabled
@@ -15295,7 +15311,7 @@ Transform:
   m_GameObject: {fileID: 630389833}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.035, y: 0.0391, z: 0}
+  m_LocalPosition: {x: 0.035, y: 0.0435, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15635,6 +15651,9 @@ MonoBehaviour:
   radius: 0
   angleDeg: 0
   shouldPlaceCircular: 0
+  validContact:
+    m_PersistentCalls:
+      m_Calls: []
   missions:
   - objName: Meat
     missionName: "Echar carne a la sart\xE9n"
@@ -32188,6 +32207,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpicingFood
   tagTarget: Ingredient
+  sound: 
   type: 1
   pourAmnt: 0.45
   timeThreshold: 0.275
@@ -33432,7 +33452,7 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 0.28, y: 0.11, z: 0.21937554}
-  m_Center: {x: 0.03, y: 0.08, z: 0.0025688484}
+  m_Center: {x: 0.03, y: 0.092, z: 0.0025688484}
 --- !u!114 &1518446546
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33447,12 +33467,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Panager
   center: {fileID: 630389834}
   interact: {fileID: 1518446545}
-  targget: Food
+  targget: Ingredient
   validName: Meat
   maxCapacity: 1
   radius: 0
   angleDeg: 0
   shouldPlaceCircular: 0
+  validContact:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2694682909873432609}
+        m_TargetAssemblyTypeName: Cuttable, Assembly-CSharp
+        m_MethodName: set_enabled
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
   missions:
   - objName: Meat
     missionName: Dejar carne en tabla
@@ -36520,6 +36555,12 @@ MonoBehaviour:
   pourEffect: {fileID: 1134161784}
   image: {fileID: 5535143596399270172}
   visualStuff: {fileID: 163836325842889791}
+  model:
+  - {fileID: 919132149155446097, guid: 30f8773a0831c50428ad24a75d76430f, type: 3}
+  - {fileID: 919132149155446097, guid: edd8724653a473a4e9886ce64a121e38, type: 3}
+  - {fileID: 919132149155446097, guid: 34882f2665d281a41a1a2bb72335c5f9, type: 3}
+  - {fileID: 919132149155446097, guid: ab320c74db84b2d4daf185dc0901976d, type: 3}
+  - {fileID: 919132149155446097, guid: 18136acf1f6ad094991f6afd3039c2b6, type: 3}
 --- !u!114 &1862825753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37311,6 +37352,7 @@ MonoBehaviour:
           m_StringArgument: Meat Cut
           m_BoolArgument: 0
         m_CallState: 2
+  shouldDestroy: 0
 --- !u!136 &1951598214
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -38064,7 +38106,7 @@ MonoBehaviour:
   _targetTransform: {fileID: 0}
   _maxGrabPoints: 1
   _rigidbody: {fileID: 2023553926}
-  _kinematicWhileSelected: 0
+  _kinematicWhileSelected: 1
   _throwWhenUnselected: 1
   _forceKinematicDisabled: 0
 --- !u!54 &2023553926
@@ -38134,6 +38176,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpicingFood
   tagTarget: Ingredient
+  sound: 
   type: 0
   pourAmnt: 0.15
   timeThreshold: 0.15
@@ -39002,7 +39045,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingSimulator
   timeNeeded: 0
-  timeMultiplier: 5
+  timeMultiplier: 2
   uiIndicator: {fileID: 481137960}
   extraIndicators: []
   minCookPower: 0.506
@@ -39021,6 +39064,7 @@ MonoBehaviour:
   - objName: Meat
     missionName: Cocinar carne
   missionName: Prender el fuego para el arroz y la carne
+  fire: {fileID: 1017945072}
 --- !u!65 &2115421534
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -40782,9 +40826,77 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: missionName
+      value: Cortar la carne
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[2].m_Mode
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
       propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 8400245124874261230}
+      objectReference: {fileID: 2694682909873432608}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 1518446546}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[2].m_Target
+      value: 
+      objectReference: {fileID: 1518446546}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[2].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: UnlockObject
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[2].m_MethodName
+      value: set_enabled
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: FoodManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: Panager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[2].m_TargetAssemblyTypeName
+      value: Panager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_BoolArgument
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_BoolArgument
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[2].m_Arguments.m_BoolArgument
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_StringArgument
+      value: Meat
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+      propertyPath: uponFinish.m_PersistentCalls.m_Calls.Array.data[2].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 2195531812392603852, guid: b337f755205fc2143aa20286c36627b2, type: 3}
       propertyPath: m_Name
       value: Meat
@@ -40811,6 +40923,28 @@ BoxCollider:
   m_CorrespondingSourceObject: {fileID: 388287479844750153, guid: b337f755205fc2143aa20286c36627b2, type: 3}
   m_PrefabInstance: {fileID: 2694682909873432604}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2694682909873432608 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9205710386952396864, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+  m_PrefabInstance: {fileID: 2694682909873432604}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1097025295}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c87d57a647d370342b08273eb5da1df7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FoodManager
+--- !u!114 &2694682909873432609 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1158703504521151756, guid: b337f755205fc2143aa20286c36627b2, type: 3}
+  m_PrefabInstance: {fileID: 2694682909873432604}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1097025295}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34fdd37f6b88dd749842d2a5866e79b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Cuttable
 --- !u!33 &2715018611319811077
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -41567,7 +41701,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Water
+  m_text: Agua
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -41967,6 +42101,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1067931578012112029, guid: 4294a630e7290b744a2b343b3fc91f51, type: 3}
       propertyPath: _maxGrabPoints
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1067931578012112029, guid: 4294a630e7290b744a2b343b3fc91f51, type: 3}
+      propertyPath: _kinematicWhileSelected
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3628029026641067944, guid: 4294a630e7290b744a2b343b3fc91f51, type: 3}
@@ -42538,6 +42676,9 @@ MonoBehaviour:
   radius: 0
   angleDeg: 0
   shouldPlaceCircular: 0
+  validContact:
+    m_PersistentCalls:
+      m_Calls: []
   missions:
   - objName: Rice Pile
     missionName: "Echado arroz sobre sart\xE9n"
@@ -43639,6 +43780,18 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
+        - m_Target: {fileID: 2115421534}
+          m_TargetAssemblyTypeName: UnityEngine.BoxCollider, UnityEngine
+          m_MethodName: set_enabled
+          m_Mode: 6
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
   - onStart:
       m_PersistentCalls:
         m_Calls:
@@ -43902,6 +44055,18 @@ MonoBehaviour:
         m_Calls:
         - m_Target: {fileID: 2115421533}
           m_TargetAssemblyTypeName: CookingSimulator, Assembly-CSharp
+          m_MethodName: set_enabled
+          m_Mode: 6
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 1
+          m_CallState: 2
+        - m_Target: {fileID: 2115421534}
+          m_TargetAssemblyTypeName: UnityEngine.BoxCollider, UnityEngine
           m_MethodName: set_enabled
           m_Mode: 6
           m_Arguments:
