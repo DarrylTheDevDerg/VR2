@@ -8,6 +8,7 @@ public class SpicingFood : MonoBehaviour
     public string? sound;
     public WhatAreYouAddingDude type;
     public float pourAmnt, timeThreshold;
+    public ParticleSystem particles;
 
     private float _cTime;
     private int _contacts;
@@ -51,6 +52,8 @@ public class SpicingFood : MonoBehaviour
         _contacts++;
         if (_contacts > 1) return;
         
+        particles.Play();
+        
         _m = other.GetComponentInParent<FoodManager>();
         _g = _m ? _m.GetComponentInChildren<CanvasGroup>(true): null;
 
@@ -67,6 +70,8 @@ public class SpicingFood : MonoBehaviour
         SetUI(false);
         _m = null;
         _g = null;
+        
+        particles.Stop();
     }
 
     void OnDisable()

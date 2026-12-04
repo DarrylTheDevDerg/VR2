@@ -63,4 +63,9 @@ public class OvenKnob : MonoBehaviour
         float mid = (minAngle + maxAngle) * 0.5f;
         return mid + Mathf.DeltaAngle(mid, signed);
     }
+
+    public void ResetRotation()
+    {
+        transform.localRotation = _rest;
+    }
 }

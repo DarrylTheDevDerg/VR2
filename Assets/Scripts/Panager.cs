@@ -60,7 +60,7 @@ public class Panager : MonoBehaviour
         if (shouldPlaceCircular) g.transform.position = CircularPlacing();
         else g.transform.position = center.position;
         
-        g.transform.rotation = Quaternion.identity;
+        g.transform.rotation = center.rotation;
         
         g.transform.SetParent(transform);
         _o.Add(g);

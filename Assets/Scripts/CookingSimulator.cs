@@ -126,7 +126,7 @@ public class CookingSimulator : MonoBehaviour
     public OvenKnob knob;
 
     public List<Progression> youllNeedThese;
-    public string missionName;
+    public string missionName, sound;
 
     public ParticleSystem fire;
 
@@ -136,7 +136,7 @@ public class CookingSimulator : MonoBehaviour
     [Range(0, 1)]
     private int _dex;
 
-    private bool _d;
+    private bool _d, _s;
 
     // The last thing that came out of the oven
     public GameObject lastCooked { get; private set; }
@@ -194,6 +194,18 @@ public class CookingSimulator : MonoBehaviour
         if (_power > minCookPower)
         {
             if (!fire.isPlaying) fire.Play();
+            
+            if (!_s)
+            {
+                _s = true;
+                AudioManager.instance.GetComponent<AudioPool>().GetAudioClip(sound);
+            }
+        }
+        else
+        {
+            if (_s) _s = false;
+            
+            if (fire.isPlaying) fire.Stop();
         }
 
         for (int i = 0; i < _slots.Count; i++)
@@ -428,7 +440,8 @@ public class CookingSimulator : MonoBehaviour
         // Move the root (the pan), never the Cookable inside it. The food rides along as a child.
         dish.transform.position += target - current;
         dish.transform.rotation = Quaternion.identity;
-
+        
+        if (dish.GetComponentInParent<SnapInteractor>()) dish.GetComponentInParent<SnapInteractor>().enabled = false;
         _f = dish.GetComponent<FoodManager>();
     }
 
