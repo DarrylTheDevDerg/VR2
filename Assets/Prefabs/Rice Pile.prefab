@@ -131,6 +131,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1fd528b23c3eccf44b184162a2335e1c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8906882962915201353}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1fd528b23c3eccf44b184162a2335e1c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2875113120729127152}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1fd528b23c3eccf44b184162a2335e1c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9036258554256415498}
   m_SourcePrefab: {fileID: 100100000, guid: 1fd528b23c3eccf44b184162a2335e1c, type: 3}
 --- !u!1 &403023330000577481 stripped
 GameObject:
@@ -228,7 +234,103 @@ MonoBehaviour:
   finish: {fileID: 255996163645789323}
   onceFinish:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 9036258554256415498}
+        m_TargetAssemblyTypeName: FuckingPrefabsMan, Assembly-CSharp
+        m_MethodName: ManipulateElement
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 8906882962915201353}
+        m_TargetAssemblyTypeName: SpoonMgmt, Assembly-CSharp
+        m_MethodName: set_enabled
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 2875113120729127152}
+        m_TargetAssemblyTypeName: GlowHelper, Assembly-CSharp
+        m_MethodName: SetObjectName
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Especias
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 2875113120729127152}
+        m_TargetAssemblyTypeName: GlowHelper, Assembly-CSharp
+        m_MethodName: ManageGlow
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 2875113120729127152}
+        m_TargetAssemblyTypeName: GlowHelper, Assembly-CSharp
+        m_MethodName: SetObjectName
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Oil Bottle
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 2875113120729127152}
+        m_TargetAssemblyTypeName: GlowHelper, Assembly-CSharp
+        m_MethodName: ManageGlow
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 2875113120729127152}
+        m_TargetAssemblyTypeName: GlowHelper, Assembly-CSharp
+        m_MethodName: SetObjectName
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Water Glass
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 2875113120729127152}
+        m_TargetAssemblyTypeName: GlowHelper, Assembly-CSharp
+        m_MethodName: ManageGlow
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
   missionName: Aplicado aceite, especias y agua
 --- !u!114 &6821360987105761772
 MonoBehaviour:
@@ -283,6 +385,34 @@ MonoBehaviour:
   tipName: Tip
   centerName: Center
   missionName: Mezclado todo
+--- !u!114 &2875113120729127152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 403023330000577481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e60050dcf806117469c79ac031f4ce7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GlowHelper
+  objectName: Spatula
+--- !u!114 &9036258554256415498
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 403023330000577481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d72d1cf97b348da4e8f305566e0cc91e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FuckingPrefabsMan
+  objName: VisualGuide
+  animationName: Step2-2
+  anim: {fileID: 0}
 --- !u!4 &1070734358216800627 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1fd528b23c3eccf44b184162a2335e1c, type: 3}

@@ -6,7 +6,6 @@ public class VRMenu : MonoBehaviour
 {
     public Transform head;
     public float distance, followSpeed, yOffset, fadeTime, stayTime;
-    public CanvasGroup cg;
 
     private float _cTime;
     private bool _d;
@@ -45,11 +44,5 @@ public class VRMenu : MonoBehaviour
             
             yield return null;
         }
-    }
-
-    public void ResetCanvasGroup()
-    {
-        _d = false;
-        cg.alpha = 1f;
     }
 }

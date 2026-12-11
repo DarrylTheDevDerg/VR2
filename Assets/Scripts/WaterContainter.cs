@@ -1,3 +1,4 @@
+using System;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,9 +27,11 @@ public class WaterContainter : MonoBehaviour
     [Header("UI / Visuals")]
     public Image image;
     public GameObject visualStuff;       // shown while a target or recharge zone is in range
-    public Object[] model;
+    public SkinnedMeshRenderer liquid;
+    public int emptyId = 0;
+    public float fillSmoothen;
 
-    private float _cAmt, _tick;
+    private float _cAmt, _cFill, _tick;
     private FoodManager _target;
     private bool _inRecharge;
 
@@ -111,6 +114,7 @@ public class WaterContainter : MonoBehaviour
         }
 
         RefreshVisual();
+        LiquidVisual();
     }
 
     void OnDisable()
@@ -137,5 +141,16 @@ public class WaterContainter : MonoBehaviour
     {
         if (image && fullCapacity > 0f)
             image.fillAmount = _cAmt / fullCapacity;
+    }
+
+    private void LiquidVisual()
+    {
+        if (!liquid && _cFill <= 0f) return;
+        
+        float f = _cAmt / fullCapacity;
+        
+        _cFill = _cFill < 0f ? f : Mathf.MoveTowards(_cFill, f, fillSmoothen * Time.deltaTime);
+        liquid.SetBlendShapeWeight(emptyId, (1f - f) * 100f);
+        liquid.enabled = f > 0.001f;
     }
 }

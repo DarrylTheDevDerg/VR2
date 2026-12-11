@@ -34,19 +34,21 @@ public class Panager : MonoBehaviour
     void Update()
     {
         _full = _o.Count == maxCapacity;
+        
+        if (_full) enabled = false;
     }
     
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag(targget) && !_full &&
-            !other.transform.IsChildOf(FindAnyObjectByType<Panager>().transform) ||
-            other.CompareTag(targget) && !_full && !string.IsNullOrEmpty(validName) && other.name.Contains(validName) &&
-            !other.transform.parent)
-        {
-            PutTheShitIn(other.gameObject);
-            validContact?.Invoke();
-        }
-            
+        if ((!other.CompareTag(targget) || _full ||
+             other.transform.IsChildOf(FindAnyObjectByType<Panager>().transform)) &&
+            (!other.CompareTag(targget) || _full || string.IsNullOrEmpty(validName) ||
+             !other.name.Contains(validName) ||
+             other.transform.parent)) return;
+        
+        PutTheShitIn(other.gameObject);
+        validContact?.Invoke();
+
     }
 
     private void PutTheShitIn(GameObject g)
