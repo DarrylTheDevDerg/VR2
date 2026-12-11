@@ -1237,8 +1237,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -32, y: -84}
-  m_SizeDelta: {x: 152.90002, y: 197}
+  m_AnchoredPosition: {x: -32, y: -54.09}
+  m_SizeDelta: {x: 110.8, y: 137.18}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &152340323
 MonoBehaviour:
@@ -5480,13 +5480,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GlowOutline
   outlineMaterial: {fileID: 2100000, guid: d30c3fab12707cc4e987da5e9a411e31, type: 2}
-  targetRenderers: []
+  targetRenderers:
+  - {fileID: 567521986}
+  - {fileID: 1001925515}
   color: {r: 1, g: 1, b: 1, a: 1}
   width: 1.86
   pulse: 0
   pulseSpeed: 3
   pulseDepth: 0.4
   glowOnStart: 1
+--- !u!23 &567521986 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 3797724950252912925, guid: 701378d04d18d234a8652f33619a9a8c, type: 3}
+  m_PrefabInstance: {fileID: 567521970}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &590090956 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 517051772717820040, guid: fdb972104b2b40b49844475ece1ef7a7, type: 3}
@@ -13261,8 +13268,8 @@ MonoBehaviour:
   radiusY: 0.25
   showAngle: 40
   hideAngle: 25
-  fadeSpeed: 8.5
-  followSpeed: 50.6
+  fadeSpeed: 6
+  followSpeed: 12
   spriteAngleOffset: -90
   debugLogs: 1
 --- !u!1 &861421380
@@ -24141,6 +24148,11 @@ HingeJoint:
   m_EnablePreprocessing: 1
   m_MassScale: 1
   m_ConnectedMassScale: 1
+--- !u!23 &1001925515 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8445306310875078664, guid: 701378d04d18d234a8652f33619a9a8c, type: 3}
+  m_PrefabInstance: {fileID: 567521970}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1009616535
 GameObject:
   m_ObjectHideFlags: 0
@@ -49464,6 +49476,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Oil Bottle
       objectReference: {fileID: 0}
+    - target: {fileID: 3451118302482216456, guid: 478d7f534bc34624084b624edfa015c9, type: 3}
+      propertyPath: m_Convex
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -50622,6 +50638,7 @@ MonoBehaviour:
     missionName: Cocinar carne
   missionName: Prender el fuego para el arroz y la carne
   sound: Oven Fire
+  soundPlace: Stove Pan
   fire: {fileID: 1017945072}
 --- !u!65 &2115421534
 BoxCollider:
@@ -53382,7 +53399,7 @@ MonoBehaviour:
           m_CallState: 2
     instruction: "\xA1Recoge el saco de arroz y echa una buena cantidad de arroz
       sobre una de las sartenes!"
-    audio: {fileID: 0}
+    audio: {fileID: 8300000, guid: 20466e073b0cd8d499bb41934ea151c8, type: 3}
     objectsToPoint:
     - {fileID: 1060306667}
     - {fileID: 6528247429490405309}
@@ -53674,7 +53691,7 @@ MonoBehaviour:
           m_CallState: 2
     instruction: "\xA1Echa aceite, agua y especias sobre el arroz, para despu\xE9s
       mezclar este con la espatula!"
-    audio: {fileID: 0}
+    audio: {fileID: 8300000, guid: c3ee2a8671839934bb49c8d4ae63b833, type: 3}
     objectsToPoint:
     - {fileID: 2023553924}
     - {fileID: 1377395073}
@@ -53861,7 +53878,7 @@ MonoBehaviour:
           m_CallState: 2
     instruction: "\xA1Empieza a cocinar el arroz! Ten cuidado de que no se queme,
       \xA1y usa agua para evitarlo!"
-    audio: {fileID: 0}
+    audio: {fileID: 8300000, guid: e7dbbe73be7a86c46a5a2a9ec802b97d, type: 3}
     objectsToPoint:
     - {fileID: 8857854463382545140}
     - {fileID: 1351782253}
@@ -54068,7 +54085,7 @@ MonoBehaviour:
           m_CallState: 2
     instruction: "Con el arroz listo, \xA1es hora de preparar la carne! \xA1Ve al
       congelador, abrelo y saca la carne de all\xED!"
-    audio: {fileID: 0}
+    audio: {fileID: 8300000, guid: ec29e929834d1024dae278f258cb3564, type: 3}
     objectsToPoint:
     - {fileID: 567521971}
     groceryList:
@@ -54251,7 +54268,7 @@ MonoBehaviour:
             m_BoolArgument: 1
           m_CallState: 2
     instruction: "\xA1Deja la carne en la tabla de corte y corta la carne en pedazos!"
-    audio: {fileID: 0}
+    audio: {fileID: 8300000, guid: fb7d391f2c1d23a4b8569c150d3ab3ee, type: 3}
     objectsToPoint:
     - {fileID: 1518446537}
     - {fileID: 1097025295}
@@ -54449,7 +54466,7 @@ MonoBehaviour:
           m_CallState: 2
     instruction: "Ya con la carne cortada, \xA1echa la carne a una sart\xE9n, para
       luego aplicar aceite, agua y especias! Termina mezclando todo con la espatula."
-    audio: {fileID: 0}
+    audio: {fileID: 8300000, guid: 0f0dc2d4d6e2c404285aa7b568b86193, type: 3}
     objectsToPoint:
     - {fileID: 2023553924}
     - {fileID: 1377395073}
@@ -54627,7 +54644,7 @@ MonoBehaviour:
     instruction: "\xA1Es hora de cocinar la carne! Similarmente al arroz, \xA1ten
       cuidado de que no se queme! Echal\xE9 agua tambi\xE9n, pero ten cuidado de
       no diluir las especias!"
-    audio: {fileID: 0}
+    audio: {fileID: 8300000, guid: edde80c37d859004e9f10c6cbe384bc6, type: 3}
     objectsToPoint:
     - {fileID: 8857854463382545140}
     - {fileID: 1377395073}
@@ -54821,9 +54838,33 @@ MonoBehaviour:
             m_StringArgument: Step8-1
             m_BoolArgument: 1
           m_CallState: 2
+        - m_Target: {fileID: 661740464}
+          m_TargetAssemblyTypeName: Panager, Assembly-CSharp
+          m_MethodName: UnlockAllObjects
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: Step8-1
+            m_BoolArgument: 1
+          m_CallState: 2
+        - m_Target: {fileID: 6528247429490405310}
+          m_TargetAssemblyTypeName: Panager, Assembly-CSharp
+          m_MethodName: UnlockAllObjects
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: Step8-1
+            m_BoolArgument: 1
+          m_CallState: 2
     instruction: "\xA1La carne est\xE1 lista! Es hora de echar lo cocinado en un
       plato, e independientemente de cu\xE1l sart\xE9n elijas, \xA1echalo en el plato! "
-    audio: {fileID: 0}
+    audio: {fileID: 8300000, guid: 4d03c3cc550bab44687f755ffd0617b6, type: 3}
     objectsToPoint:
     - {fileID: 661740457}
     - {fileID: 6528247429490405309}
@@ -54889,7 +54930,7 @@ MonoBehaviour:
           m_CallState: 2
     instruction: "Finalmente, es hora de servir el plato, \xA1sirvelo para terminar
       esta experiencia!"
-    audio: {fileID: 0}
+    audio: {fileID: 8300000, guid: a8b34c3f8d3a61e47bfbca75ad8eb8b8, type: 3}
     objectsToPoint:
     - {fileID: 347894918}
     groceryList:

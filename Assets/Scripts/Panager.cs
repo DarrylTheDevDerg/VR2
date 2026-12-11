@@ -138,7 +138,9 @@ public class Panager : MonoBehaviour
         {
             foreach (Transform child in transform)
             {
-                if (child.GetComponent<Grabbable>()) EnableGrabbing(child.gameObject, child.GetComponent<Grabbable>());
+                bool g = child.GetComponent<Grabbable>();
+                
+                if (g) EnableGrabbing(child.gameObject, child.GetComponent<Grabbable>());
                 child.GetComponent<Rigidbody>().isKinematic = false;
                 child.GetComponent<Collider>().enabled = true;
                 child.SetParent(null);

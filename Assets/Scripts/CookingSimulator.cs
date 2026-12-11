@@ -126,7 +126,7 @@ public class CookingSimulator : MonoBehaviour
     public OvenKnob knob;
 
     public List<Progression> youllNeedThese;
-    public string missionName, sound;
+    public string missionName, sound, soundPlace;
 
     public ParticleSystem fire;
 
@@ -278,6 +278,7 @@ public class CookingSimulator : MonoBehaviour
 
         SnapToSlot(root, index);
         slot.LockInPlace();
+        AudioManager.instance.GetComponent<AudioPool>().GetAudioClip(soundPlace);
     }
 
     void OnTriggerExit(Collider other)

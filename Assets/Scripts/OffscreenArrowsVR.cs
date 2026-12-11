@@ -45,7 +45,7 @@ public class OffscreenArrowsVR : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private GameObject arrowPrefab;
-    [Tooltip("Optional. Where arrows get created. Needed (as a World Space canvas) only for UI Image arrows.")]
+    [Tooltip("Optional parent for UI Image arrows (must be under a World Space Canvas). SpriteRenderer arrows are created at the scene root so a moving/scaled parent cannot pin them in place.")]
     [SerializeField] private Transform arrowParent;
     [Tooltip("Drag your VR center eye camera here. If empty, Camera.main is used.")]
     [SerializeField] private Camera cam;
@@ -123,8 +123,13 @@ public class OffscreenArrowsVR : MonoBehaviour
 
         if (debugLogs && cam != null)
         {
-            Debug.Log($"{name}: guiding relative to camera '{cam.name}'. " +
-                      "If that's not your VR eye camera, assign Cam by hand.", this);
+            Debug.Log($"{name}: guiding relative to camera '{cam.name}' (parent: " +
+                      $"{(cam.transform.parent != null ? cam.transform.parent.name : "none")}). " +
+                      "For Meta XR, Cam should be the tracked Center Eye / HMD camera.", this);
+        }
+        else if (cam == null)
+        {
+            Debug.LogWarning($"{name}: no camera was found in Awake. Assign the tracked Center Eye camera to Cam.", this);
         }
     }
 
@@ -205,7 +210,17 @@ public class OffscreenArrowsVR : MonoBehaviour
             return;
         }
 
-        GameObject go = arrowParent != null ? Instantiate(arrowPrefab, arrowParent) : Instantiate(arrowPrefab);
+        // UI arrows need a World Space Canvas parent. SpriteRenderer arrows do not.
+        // Keeping SpriteRenderer arrows unparented avoids another moving/scaled XR rig
+        // transform (or a Canvas transform) overriding their world-space placement.
+        Graphic[] prefabGraphics = arrowPrefab.GetComponentsInChildren<Graphic>(true);
+        SpriteRenderer[] prefabSprites = arrowPrefab.GetComponentsInChildren<SpriteRenderer>(true);
+        bool isUiOnlyPrefab = prefabGraphics.Length > 0 && prefabSprites.Length == 0;
+        Transform instanceParent = isUiOnlyPrefab ? arrowParent : null;
+
+        GameObject go = instanceParent != null
+            ? Instantiate(arrowPrefab, instanceParent, false)
+            : Instantiate(arrowPrefab);
         go.SetActive(true);
         go.name = "Arrow_" + target.name;
 
@@ -219,8 +234,19 @@ public class OffscreenArrowsVR : MonoBehaviour
 
         if (graphics.Length > 0 && go.GetComponentInParent<Canvas>() == null)
         {
-            Debug.LogWarning($"{name}: the arrow is a UI Image but isn't under any Canvas, so it won't render. " +
-                             "Set Arrow Parent to a World Space canvas, or use a SpriteRenderer prefab instead.", this);
+            Debug.LogWarning($"{name}: the arrow contains a UI Graphic but isn't under a Canvas, so it won't render. " +
+                             "Assign Arrow Parent under a World Space Canvas, or use a SpriteRenderer prefab instead.", this);
+        }
+
+        if (sprites.Length > 0 && go.GetComponentInChildren<Rigidbody>(true) != null)
+        {
+            Debug.LogWarning($"{name}: '{go.name}' contains a Rigidbody. A non-kinematic Rigidbody may override transform movement; " +
+                             "remove it or make it kinematic if the arrow is meant to be positioned by this script.", go);
+        }
+
+        if (go.GetComponentInChildren<Animator>(true) != null)
+        {
+            Debug.LogWarning($"{name}: '{go.name}' contains an Animator. Check that an animation is not driving the arrow's Transform.", go);
         }
 
         // UI Images fade through a CanvasGroup.
@@ -332,7 +358,9 @@ public class OffscreenArrowsVR : MonoBehaviour
         // Unscaled time: these arrows are UI, so they must keep working even if the game is
         // paused with Time.timeScale = 0 (with scaled time they'd freeze solid).
         float dt = Time.unscaledDeltaTime;
-        float t = 1f - Mathf.Exp(-followSpeed * dt);
+        // A Follow Speed of 0 means no smoothing (snap to the desired position),
+        // not "never move". Negative inspector values are treated the same way.
+        float t = followSpeed <= 0f ? 1f : 1f - Mathf.Exp(-followSpeed * dt);
 
         // Backwards, so we can remove finished guides while looping.
         for (int i = guides.Count - 1; i >= 0; i--)
@@ -359,7 +387,9 @@ public class OffscreenArrowsVR : MonoBehaviour
             }
 
             float goal = g.visible ? 1f : 0f;
-            g.alpha = Mathf.MoveTowards(g.alpha, goal, fadeSpeed * dt);
+            g.alpha = fadeSpeed <= 0f
+                ? goal
+                : Mathf.MoveTowards(g.alpha, goal, fadeSpeed * dt);
             ApplyAlpha(g);
 
             if (g.removing && g.alpha <= 0.001f)
@@ -405,13 +435,15 @@ public class OffscreenArrowsVR : MonoBehaviour
         float roll = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + spriteAngleOffset;
         Quaternion desiredRot = c.rotation * Quaternion.Euler(0f, 0f, roll);
 
-        if (g.snap)
+        if (g.snap || smoothT >= 0.9999f)
         {
             g.arrow.SetPositionAndRotation(desiredPos, desiredRot);
             g.snap = false;
         }
         else
         {
+            // Always move in world space. This is intentionally done every LateUpdate
+            // so the arrow follows the latest tracked head pose and target direction.
             g.arrow.SetPositionAndRotation(
                 Vector3.Lerp(g.arrow.position, desiredPos, smoothT),
                 Quaternion.Slerp(g.arrow.rotation, desiredRot, smoothT));

@@ -20,7 +20,7 @@ public class AnimHelper : MonoBehaviour
     void Start()
     {
         _foundYou = transform.Find(objName);
-        anim = _foundYou.GetComponent<Animator>();
+        if (_foundYou && !anim) anim = _foundYou.GetComponent<Animator>();
     }
     
     private void OnTriggerEnter(Collider other)
